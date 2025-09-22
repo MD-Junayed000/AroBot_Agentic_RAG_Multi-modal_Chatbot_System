@@ -333,7 +333,12 @@ class MedicalAgent:
                 }
 
             # Use the already generated RAG response
-            final_response = rag_response
+            if isinstance(rag_response, dict):
+                final_response = rag_response.get("response") or rag_response.get("text") or ""
+                kb_sources = rag_response.get("medical_sources", 0) + rag_response.get("medicine_sources", 0)
+            else:
+                final_response = rag_response or ""
+                kb_sources = len(rag_context or [])
 
             # Guard against unhelpful refusals for simple topics
             refusal_markers = ["i cannot", "i can't", "i am unable", "i'm unable", "i'm sorry"]
@@ -346,13 +351,17 @@ class MedicalAgent:
                 try: self.mcp.add_assistant_response(session_id, final_response, message_type="response")
                 except Exception: pass
 
+            web_sources = 0
+            if isinstance(web_results, dict) and web_results.get("status") == "success":
+                web_sources = len(web_results.get("results", []) or [])
+
             return {
                 "response": final_response,
                 "rag_response": rag_response,
                 "web_results": web_results,
                 "sources": {
-                    "knowledge_base": rag_response.get("medical_sources", 0) + rag_response.get("medicine_sources", 0),
-                    "web_search": len(web_results.get("results", [])) if web_results else 0,
+                    "knowledge_base": kb_sources,
+                    "web_search": web_sources,
                 },
                 "status": "success",
             }

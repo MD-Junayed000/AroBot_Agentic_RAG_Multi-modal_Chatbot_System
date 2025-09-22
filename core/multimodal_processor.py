@@ -138,7 +138,7 @@ class MultiModalProcessor:
             if image_path:
                 lines, items, header_entities = self.ocr_pipeline.run_on_image(image_path)
             else:
-                with tempfile.NamedTemporaryFile(suffix=".jpg", delete=True) as tf:
+                with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as tf:
                     image.save(tf.name, format="JPEG", quality=85, optimize=True)
                     lines, items, header_entities = self.ocr_pipeline.run_on_image(tf.name)
 
