@@ -1,6 +1,9 @@
 # AroBot – LLM-as-Agent Medical Assistant
 
 AroBot is an advanced multi-modal medical chatbot system that combines Retrieval-Augmented Generation (RAG), agentic AI capabilities, and comprehensive medical knowledge processing. Features prescription OCR, PDF analysis, medicine database, web search, and conversation memory. Built with **FastAPI, Ollama, and Pinecone** for scalable local deployment.
+<p align="center">
+  <img src="SVG\AroBot_Project_Report.jpg">
+</p>
 
 ## Core Features
 
