@@ -1,139 +1,93 @@
-# AroBot – Agentic RAG Multi-Modal Medical Chatbot
+# AroBot – LLM-as-Agent Medical Assistant
 
-An advanced AI medical assistant featuring prescription OCR, PDF RAG, medicine database integration, web search capabilities, hybrid conversation memory, and monitoring. Built with **_FastAPI, Ollama, and Pinecone_** for scalable, local deployment.
+AroBot is an advanced multi-modal medical chatbot system that combines Retrieval-Augmented Generation (RAG), agentic AI capabilities, and comprehensive medical knowledge processing. Features prescription OCR, PDF analysis, medicine database, web search, and conversation memory. Built with **FastAPI, Ollama, and Pinecone** for scalable local deployment.
 
-## Features
+## Core Features
 
-### Core Capabilities
+### Agentic AI Architecture
 
-- **Prescription OCR**: Analyze prescription images using PaddleOCR and computer vision. (PaddleOCR; lazy init; GPU-ready)
-- **Multi-Modal LLM**: Separate models for text and vision processing using Ollama.Text LLM via Ollama (`llama3.2:3b`), vision via `llava:7b`
-- **RAG (Retrieval-Augmented Generation)**: Knowledge base search using Pinecone vector database
-- **Medical Knowledge Base**: PDF documents and medicine database integration
-- **Web Search**: DuckDuckGo (ddgs) for recent medical info/news with normalised results.
-- **Conversation Memory**: MCP server for maintaining chat history and context.(regex perfect recall + LLM context)
-- **LangSmith Integration**: Monitoring and tracing of LLM interactions
+- **LLM-as-Agent**: LLM automatically chooses the right tools for any input
+- **Unified Interface**: Single endpoint handles text, images, PDFs, and any combination
+- **Context-Aware Processing**: Context-aware tool selection based on conversation history
+- **Extensible Design**: Easy to add new tools without changing routing logic
 
-### Key Features
+### Advanced RAG System
 
-1. **Prescription Analysis**: Upload prescription images for automated analysis
-2. **Medicine Search**: Find medications by condition or symptoms
-3. **Medical Q&A**: Ask questions about diseases, treatments, and medications
-4. **_Upload PDFs_**: to the knowledge base (namespaces + vector store)
-5. **_Search anatomy figures_**: via CLIP image retrieval.
+- **Multi-Vector Store Support**: Pinecone integration with multiple indexes
+- **Cross-Encoder Reranking**: Enhanced relevance scoring
+- **Semantic Caching**: Optimized query performance
+- **Context Chunking**: Intelligent document segmentation
+
+### Multi-Modal Capabilities
+
+- **Prescription OCR**: Analyze prescription images using PaddleOCR and computer vision
+- **PDF Analysis**: Extract and analyze medical documents, papers, and guidelines
+- **Vision Processing**: CLIP-based image understanding
+- **Text Analysis**: Medical Q&A, symptom analysis, drug information
+- **Web Search**: Real-time search for current medical information
+- **Memory Access**: Recall previous conversations and context
 
 ## System Architecture
 
-```
-AroBot_Agentic_RAG_Multi-Modal_Chatbot_System/
-├── agents/
-│   ├── __init__.py
-│   ├── medical_agent.py           # Orchestration
-│   ├── rag_agent.py               # RAG ops
-│   └── ocr_agent.py               # OCR/image utilities
-├── api/
-│   ├── __init__.py
-│   ├── main.py                    # FastAPI app (entry or import)
-│   └── core_routes.py                  # Endpoints (chat, pdf, vector, etc.)
-│   └── route/
-│       └── __init__.py
-│       └──  image.py
-├── config/
-│   ├── __init__.py
-│   └── env_config.py              # Env and paths
-├── core/
-│   ├── __init__.py
-│   ├── embeddings.py              # Sentence Transformers embedder
-│   ├── llm_handler.py             # Text/vision LLM, OCR-first flows
-│   ├── image_index.py             # CLIP index (anatomy figures)
-│   └── vector_store.py            # Pinecone wrapper (auto-create indexes)
-│   ├── multimodal_processor.py
-├── data/
-│   └── pdfs/
-│       ├── WHO Guide to Good Prescribing.pdf
-│       ├── National Guideline on Hypertension Bangladesh.pdf
-│       ├── National Drug Policy, Bangladesh (2016).pdf
-│       ├── Over-the-Counter (OTC) Medicines List (official list).pdf
-|       ├── WHO Model List of Essential Medicines for Children (9th, 2023).pdf
-|       ├── National Protocol for Management of.pdf
-|       ├── Drugs & Cosmetics Law.pdf
-|       ├── A_Study_on_the_National_Drug_Policies_of_Banglades.pdf
-│       └── anatomy/
-│           ├── Human Anatomy.pdf
-│           ├── ross-and-wilson-anatomy-and-physiology-in-health-a.pdf
-│           └── color-atlas-of-anatomy.pdf
-├── mcp_server/
-│   ├── __init__.py
-|   ├── conversation_memory.py
-│   └── mcp_handler.py             # Persistent memory & session store
-├── scripts/
-│   ├── __init__.py
-│   ├── ingest_pdfs_bd.py          # Ingest text PDFs → Pinecone (namespaces)
-│   └── ingest_anatomy_images.py   # Index anatomy figures → CLIP index
-│   ├── refresh_pharma_cache.py
-├
-├── pharma/
-│   ├── __init__.py
-│   ├── resolver.py
-│   ├── provider/
-│       ├── __init__.py
-├        ├── medex.py
-├
-├── templates/
-│   └── chat_enhanced.html         # Web chat UI
-│── prescription_data/   # Sample prescription images (129 images)
-├── utils/
-│   ├── __init__.py
-│   ├── logging_filter.py
-│   ├── weather_utils.py
-│   ├── pdf_image_extractor.py
-│   ├── medicine_intent.py
-│   ├── data_ingestion.py
-│   ├── ocr_pipeline.py            # PaddleOCR wrapper + parsing
-│   ├── setup_knowledge_base.py    # Orchestrates both ingest scripts
-│   └── web_search.py              # ddgs + BD medicine resolvers
-├── Web Scrape/
-│   ├── generic.csv
-│   └── medicine.csv
-|   └──dosage_form.csv
-|   └──drug_class.csv
-|   └──indication.csv
-|   └──manufacturer.csv
-├── app.py                         # Simple launcher for the API
-└── requirements.txt
+### Basic RAG Architecture:
+
+<p align="center">
+  <img src="SVG\RAG.svg" alt="Alt text" >
+</p>
+
+### Input Routing:
+
+<p align="center">
+  <img src="SVG\Input_Process.svg" alt="Alt text" width="50%">
+</p>
+
+### LLM-as-Agent Flow
 
 ```
+[User Input] → [LLM Agent] → [Tool Selection] → [Tool Execution] → [Response Synthesis]
+```
 
-## Setup
+### Workflow:
+
+<p align="center">
+  <img src="SVG\Overall.svg" alt="Alt text" >
+</p>
+
+## Quick Start
 
 ### 1. Prerequisites
 
-- Python 3.10.0
+- Python 3.10+
 - Ollama running at http://localhost:11434
 - Pinecone account (recommended)
-- langsmith account (optional for monitoring)
 
-### 2. Install
+### 2. Installation
 
 ```bash
 git clone https://github.com/MD-Junayed000/AroBot_Agentic_RAG_Multi-Modal_Chatbot_System.git
 cd AroBot_Agentic_RAG_Multi-Modal_Chatbot_System
 python -m venv venv
 venv\Scripts\activate   # Windows
-# source venv/bin/activate  # macOS/Linux
 pip install -r requirements.txt
 ```
 
-### 3. Pull models (Ollama)
+### 3. Setup Models
 
 ```bash
 ollama pull llama3.2:3b
 ollama pull llava:7b
 ```
 
-### 4. Configure .env
+### 4. Configure Environment
 
-```ini
+```bash
+# Run setup script to create .env file
+python setup_env.py
+```
+
+Edit the generated `.env` file with your configuration:
+
+```env
 # API Keys - Replace with your actual keys
 PINECONE_API_KEY=your_pinecone_api_key
 LANGSMITH_API_KEY=your_langsmith_api_key
@@ -141,25 +95,27 @@ LANGSMITH_API_KEY=your_langsmith_api_key
 # Pinecone Configuration
 PINECONE_CLOUD=aws
 PINECONE_REGION=us-east-1
-PINECONE_PDF_INDEX=arobot-medical-pdfs
+PINECONE_ENABLE=1
+# --- Index names
 PINECONE_MEDICINE_INDEX=arobot-medicine-data
-PINECONE_BD_PHARMACY_INDEX= arobot-bd-pharmacy
-PINECONE_IMAGE_INDEX= arobot-anatomy-images
+PINECONE_BD_PHARMACY_INDEX=arobot-bd-pharmacy
+PINECONE_IMAGE_INDEX=arobot-clip
+
+
 
 # LangSmith Configuration
 LANGCHAIN_TRACING_V2=true
 LANGCHAIN_ENDPOINT=https://api.smith.langchain.com
-LANGCHAIN_PROJECT=arobot-multimodal-chatbot-system
+LANGCHAIN_PROJECT=arobot-multimodal-chatbot-system-monitoring
 
 # Ollama Configuration
-OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_BASE_URL=http://localhost:11434//
 OLLAMA_TEXT_MODEL=llama3.2:3b
 OLLAMA_VISION_MODEL=llava:7b
-# Faster formatter model (optional if you have it pulled)
-OLLAMA_FAST_TEXT_MODEL=llama3.2:1b
 
-# Regional defaults (used by medicine)
-DEFAULT_REGION =BD
+
+# Optional: Web search
+DEFAULT_REGION=Bangladesh
 
 
 # OCR Configuration
@@ -170,132 +126,402 @@ OCR_CONFIDENCE_THRESHOLD=0.5
 APP_HOST=0.0.0.0
 APP_PORT=8000
 DEBUG=true
-
 ```
 
-### 5. Local Run and Testing
-
-Setup knowledge base
+### 5. Initialize Knowledge Base
 
 ```bash
+# Ingest medicine data (if available)
+python scripts/ingest_pdfs_bd.py
+
+# Ingest anatomy images (if available)
+python scripts/ingest_anatomy_images.py
+
+# Refresh pharmacy cache
+python scripts/refresh_pharma_cache.py
+```
+
+for quick run at instance:
+
+```bash
+# Setup knowledge base (first time)
 python -m utils.setup_knowledge_base
 ```
 
-This will:
-
-> > ingest text PDFs into the BD Pinecone index (with namespaces)
-
-> > index anatomy figures into the CLIP image index
-
-Start the system
+### 6. Start the Application
 
 ```bash
 python app.py
 ```
 
-##### Access Points
+## 🌐 Access Points (The application will be available at)
 
-- **🌐 Main Interface**: http://localhost:8000
-- **💬 Chat UI**: http://localhost:8000/chat
-- **📖 API Docs**: http://localhost:8000/docs
-- **🔍 Health Check**: http://localhost:8000/health
+- **Main Chat Interface**: http://localhost:8000/chat
+- **API Documentation**: http://localhost:8000/docs
+- **Health Check**: http://localhost:8000/health
 
-## APIendpoints
+## Detailed Setup Guide
 
-### Core Chat Endpoint
+### Pinecone Setup
 
-```http
-POST /chat
-Content-Type: application/json
+1. Sign up at [Pinecone.io](https://pinecone.io)
+2. Create a new project
+3. Get your API key from the dashboard
+4. Update `PINECONE_API_KEY` in `.env`
 
+### Data Preparation
+
+The system supports various data sources:
+
+#### PDF Documents
+
+Place PDF files in these directories:
+
+- `data/pdfs/` - General medical documents
+- `data/pdfs/anatomy/` - Anatomy and medical diagrams
+
+#### Medicine Database
+
+The system includes Bangladesh pharmacy data in `Web Scrape/` directory:
+
+- `medicine.csv` - Medicine information
+- `generic.csv` - Generic drug data
+- `manufacturer.csv` - Manufacturer details
+- `indication.csv` - Medical indications
+- `dosage_form.csv` - Dosage forms
+- `drug_class.csv` - Drug classifications
+
+#### Prescription Images
+
+Upload prescription images through the web interface or API for automatic processing.
+
+### Advanced Configuration
+
+#### OCR Languages
+
+Configure OCR for multiple languages:
+
+```env
+OCR_LANGUAGE=en+ben  # English + Bengali
+```
+
+#### Performance Tuning
+
+```env
+PINECONE_QUERY_TIMEOUT_S=3.5
+EMBEDDING_DIMENSION=384
+PINECONE_BATCH=100
+```
+
+#### Memory Management
+
+```env
+EMBEDDINGS_DEVICE=cuda  # Use GPU if available
+```
+
+## 🔧 Usage
+
+### Web Interface
+
+1. Navigate to http://localhost:8000/chat
+2. Start a conversation by typing a medical query
+3. Upload images (prescriptions, lab results, X-rays)
+4. Upload PDF documents for analysis
+
+### API Usage
+
+#### Text Query
+
+```bash
+curl -X POST "http://localhost:8000/api/v2/chat" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "message": "What are the side effects of paracetamol?",
+    "session_id": "user123"
+  }'
+```
+
+#### Image Analysis
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/agent" \
+  -F "file=@prescription.jpg" \
+  -F "message=Analyze this prescription" \
+  -F "image_type=prescription"
+```
+
+#### Multi-modal Query
+
+```bash
+curl -X POST "http://localhost:8000/api/v2/multimodal/analyze" \
+  -F "file=@medical_report.pdf" \
+  -F "query=Summarize the key findings"
+```
+
+### Available Endpoints
+
+#### V1 API (Stable)
+
+- `POST /api/v1/agent` - Unified agent endpoint
+- `GET /api/v1/health` - Health check
+- `POST /api/v1/session/create` - Create session
+
+#### V2 API (Enhanced)
+
+- `POST /api/v2/chat` - Enhanced chat
+- `POST /api/v2/multimodal/analyze` - Multi-modal analysis
+- `GET /api/v2/tools/stats` - Tool statistics
+
+#### Admin API
+
+- `GET /admin/health` - System health
+- `GET /admin/vector/indexes` - Vector store status
+- `POST /admin/cache/clear` - Clear caches
+
+## Development
+
+### Project Structure
+
+```
+AroBot_Agentic_RAG_Multi-Modal_Chatbot_System/
+├── agents/                 # AI agents
+│   ├── medical_agent.py   # Medical specialist agent
+│   └── __init__.py
+├── api/                   # FastAPI application
+│   ├── main.py           # Main application
+│   ├── routes/           # API routes
+│   ├── middleware/       # Custom middleware
+│   └── schemas/          # Pydantic schemas
+├── core/                 # Core functionality
+│   ├── agent_core.py     # Main agent system (LLM Agent with tool registry)
+│   ├── multimodal_processor.py # CLIP image indexing
+│   ├── vector_store.py   # Pinecone integration
+│   ├── llm/             # LLM modules
+│   ├── rag/             # RAG system
+│   └── prompts/         # System prompts
+├── utils/               # Utility functions
+│   ├── ocr_pipeline.py  # OCR processing
+│   ├── web_search.py    # Web search tool
+│   └── data_ingestion.py
+├── scripts/            # Data processing scripts
+├── templates/          # HTML templates
+├── static/            # Static files
+├── data/              # Data storage
+├── memory/            # Session memory
+└── config/            # Configuration
+```
+
+### Adding New Tools
+
+```python
+# In your agent class
+@tool(
+    name="new_medical_tool",
+    description="Description of what this tool does",
+    category="medical",
+    priority=1
+)
+def new_medical_tool(self, param1: str, param2: int = 10) -> Dict[str, Any]:
+    """
+    Implement your tool logic here
+    """
+    return {"result": "tool output"}
+```
+
+### Custom Middleware
+
+```python
+# In api/middleware/
+class CustomMiddleware:
+    async def __call__(self, request: Request, call_next):
+        # Pre-processing
+        response = await call_next(request)
+        # Post-processing
+        return response
+```
+
+### Running Tests
+
+```bash
+# Run basic health checks
+python -c "from api.main import app; print('✅ Import successful')"
+
+# Test OCR pipeline
+python -c "from utils.ocr_pipeline import OCRPipeline; ocr = OCRPipeline(); print('✅ OCR ready')"
+
+# Test vector store
+python -c "from core.vector_store import PineconeStore; print('✅ Vector store ready')"
+```
+
+## 🔍 Monitoring and Debugging
+
+### LangSmith Integration
+
+Configure LangSmith for detailed tracing:
+
+```env
+LANGSMITH_API_KEY=your_key
+LANGCHAIN_TRACING_V2=true
+LANGCHAIN_PROJECT=AroBot
+```
+
+### Logging Configuration
+
+```python
+import logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+```
+
+### Health Monitoring
+
+- System health: `GET /admin/health`
+- Vector store status: `GET /admin/vector/indexes`
+- Memory usage: Available in admin panel
+
+## 🚨 Troubleshooting
+
+### Common Issues
+
+#### 1. Ollama Connection Failed
+
+```bash
+# Check if Ollama is running
+curl http://localhost:11434/api/tags
+
+# Restart Ollama
+pkill ollama
+ollama serve
+```
+
+#### 2. Pinecone Connection Issues
+
+- Verify API key in `.env`
+- Check index names match configuration
+- Ensure proper region setting
+
+#### 3. OCR Not Working
+
+```bash
+# Test Tesseract installation
+tesseract --version
+
+# Install language packs
+sudo apt install tesseract-ocr-eng tesseract-ocr-ben
+```
+
+#### 4. Memory Issues
+
+- Reduce `EMBEDDING_DIMENSION`
+- Lower `PINECONE_BATCH` size
+- Use CPU instead of GPU for embeddings
+
+#### 5. Import Errors
+
+```bash
+# Reinstall dependencies
+pip install -r requirements.txt --force-reinstall
+
+# Check Python version
+python --version  # Should be 3.8+
+```
+
+### Performance Optimization
+
+#### 1. Vector Store
+
+- Use appropriate embedding dimensions
+- Implement query caching
+- Optimize chunk sizes
+
+#### 2. LLM Processing
+
+- Use faster models for simple queries
+- Implement response caching
+- Adjust temperature settings
+
+#### 3. Image Processing
+
+- Resize large images before processing
+- Use appropriate image formats
+- Enable GPU acceleration if available
+
+## 📄 API Documentation
+
+### Authentication
+
+Currently, the system uses session-based authentication. API keys can be implemented for production use.
+
+### Rate Limiting
+
+- Default: 60 requests per minute
+- Burst limit: 10 requests
+- Configurable in middleware settings
+
+### Error Handling
+
+All endpoints return standardized error responses:
+
+```json
 {
-  "message": "What is paracetamol used for?",
-  "session_id": "user_session_123",
-  "use_web_search": true
+  "error": "Error description",
+  "status": "error",
+  "timestamp": "2024-01-01T12:00:00Z"
 }
 ```
 
-### Prescription Analysis (Image)
+### Response Formats
 
-```http
-POST /prescription/upload
-Content-Type: multipart/form-data
+Successful responses follow this structure:
 
-file: [image.jpg|png]
-image_type: "prescription" | "general"
-query: "What meds are prescribed?"
-session_id: "user_session_123"
-```
-
-> > > Compatibility alias: POST /image/analyze (same params; image_type="general").
-
-### Prescription (text query)
-
-```http
-POST /prescription/analyze
-Content-Type: application/json
-
+```json
 {
-  "query": "Patient takes metformin and glimepiride—any duplications?",
-  "session_id": "user_session_123"
+  "response": "Generated response text",
+  "sources": {
+    "mode": "rag|web|direct",
+    "chunks": ["context1", "context2"],
+    "confidence": 0.95
+  },
+  "status": "success",
+  "session_id": "session123"
 }
 ```
 
-### PDF Processing
+## 🔒 Security Considerations
 
-```http
-POST /api/v1/pdf/analyze
-Content-Type: multipart/form-data
+### Data Privacy
 
-file: [medical_document.pdf]
-query: "Summarize the key points"  # Optional
-session_id: "user_session_123"
-```
+- Session data stored locally
+- No persistent user data collection
+- Medical information processed locally
 
-### Vector Database Management
+### API Security
 
-```http
-POST /vector/create-index
-# Creates a brand-new Pinecone index from a single PDF
-# (auto-formats index name, uses dimension=384)
-```
+- Rate limiting implemented
+- Input validation on all endpoints
+- File upload restrictions
 
-```http
-GET /api/v1/vector/indexes
-```
+### Production Deployment
 
-### Weather Information
+- Use HTTPS in production
+- Implement proper authentication
+- Configure firewall rules
+- Regular security updates
 
-```http
-GET /api/v1/weather?location=New%20York
-```
+## 🤝 Contributing
 
-## How it works
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
 
-- **1. Request Routing**: `agents/medical_agent.py` chooses OCR, RAG, web, image, or direct memory paths and augments with conversation context.
-- **2. RAG Processing**: `agents/rag_agent.py` queries Pinecone (BD namespaces first) and builds compact context.
-- **3. LLM Integration**: `core/llm_handler.py` formats prompts (defaults to careful clinical style), calls Ollama text/vision models.
-- **4. Multi-Modal Processing**: `- OCR pipeline using PaddleOCR with GPU acceleration
-- Vision analysis with LLaVA model
-- PDF text extraction and processing
-- **4. Memory Management**`mcp_server/mcp_handler.py` maintains conversation context across sessions
-- PerfectMemoryProcessor provides instant recall for personal information
-- Hybrid approach combines rule-based extraction with LLM context
+## License
 
-## Troubleshooting
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-- Ollama errors: ensure `OLLAMA_BASE_URL` is reachable; `ollama list` pull the models above.
-- Pinecone name error: avoid spaces/underscores; server auto-formats names.
-- Slow OCR: prefer GPU and clear scans.
-- Memory recall: ensure same `session_id`; UI stores sessions.
-- For PDF description without vector write, use `/api/v1/pdf/analyze`.
+---
 
-## Notes
-
-- LangSmith enables automatically if `LANGSMITH_API_KEY` is set.
-- Config is centralized in `config/env_config.py` and loaded from `.env`.
-- UI lives at `/chat`, no quick actions, copy supported.
-
-## License & Disclaimer
-
-For education/research. Not medical advice. Always consult a clinician for diagnosis or treatment.
+**AroBot** - Empowering healthcare with intelligent AI assistance.
