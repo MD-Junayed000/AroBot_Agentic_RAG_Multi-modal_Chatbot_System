@@ -194,6 +194,39 @@ curl http://localhost:8000/health
 3. Get your API key from the dashboard
 4. Update `PINECONE_API_KEY` in `.env`
 
+#### Pinecone dashboard (indexes used by this project)
+
+<p align="center">
+  <img src="SVG/Pinecone_indexes.png" alt="Pinecone indexes used by AroBot" width="90%">
+</p>
+
+In AroBot, a **Pinecone index** is a top-level database container (dimension + metric + region). This repo typically uses:
+
+- `PINECONE_BD_PHARMACY_INDEX` (default: `arobot-bd-pharmacy`): primary RAG knowledge base for medical PDFs/guidelines and general clinical content.
+- `PINECONE_MEDICINE_INDEX` (default: `arobot-medicine-data`): Bangladesh medicine CSV knowledge base (brand/generic/manufacturer/indications).
+- `PINECONE_IMAGE_INDEX` (default: `arobot-clip`): CLIP image embeddings (used for anatomy/diagram-style retrieval).
+
+#### “Topics” in Pinecone = namespaces (how AroBot partitions content)
+
+Pinecone “topics” are usually **namespaces**: string partitions *inside an index*. AroBot uses namespaces to keep different content types separate while querying the same index.
+
+For example, `core/rag/context.py` routes queries into namespaces like:
+
+- `prescribing` (default): clinical prescribing-oriented chunks
+- `otc`: over-the-counter/self-care content
+- `policy`: Bangladesh regulation/law/policy content
+- `textbook`: anatomy/education-oriented content
+
+During PDF ingestion (`scripts/ingest_pdfs_bd.py`), PDFs may also be stored under namespaces like `guidelines`, `anatomy`, and `general` based on filename keywords.
+
+#### Pinecone index browser example (CLIP/anatomy)
+
+<p align="center">
+  <img src="SVG/index_dashboard.png" alt="Pinecone index browser showing the arobot-clip anatomy namespace" width="90%">
+</p>
+
+This is the Pinecone browser view for the `arobot-clip` index with namespace `anatomy`. AroBot stores CLIP embeddings alongside metadata (caption/doc/page/path) so the agent can retrieve relevant anatomy figures when users upload or ask about diagrams.
+
 ### Data Preparation
 
 The system supports various data sources:
@@ -389,6 +422,16 @@ LANGSMITH_API_KEY=your_key
 LANGCHAIN_TRACING_V2=true
 LANGCHAIN_PROJECT=AroBot
 ```
+
+<p align="center">
+  <img src="SVG/Langsmith.jpeg" alt="LangSmith tracing view for AroBot runs and LLM calls" width="90%">
+</p>
+
+LangSmith is used for **observability**. When enabled, you can inspect:
+
+- End-to-end request traces (e.g., a chat turn)
+- Tool-selection and tool-execution spans
+- Individual LLM calls (prompt, completion, timing)
 
 ### Ollama vs LangChain vs LangSmith (in this repo)
 
