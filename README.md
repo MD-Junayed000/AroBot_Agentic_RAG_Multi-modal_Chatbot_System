@@ -2,7 +2,7 @@
 
 AroBot is an advanced multi-modal medical chatbot system that combines Retrieval-Augmented Generation (RAG), agentic AI capabilities, and comprehensive medical knowledge processing. Features prescription OCR, PDF analysis, medicine database, web search, and conversation memory. Built with **FastAPI, Ollama, and Pinecone** for scalable local deployment.
 <p align="center">
-  <img src="SVG\AroBot_Project_Report.jpg">
+  <img src="SVG/AroBot_Project_Report.jpg">
 </p>
 
 ## Core Features
@@ -35,13 +35,13 @@ AroBot is an advanced multi-modal medical chatbot system that combines Retrieval
 ### Basic RAG Architecture:
 
 <p align="center">
-  <img src="SVG\RAG.svg" alt="Alt text" >
+  <img src="SVG/RAG.svg" alt="Alt text" >
 </p>
 
 ### Input Routing:
 
 <p align="center">
-  <img src="SVG\Input_Process.svg" alt="Alt text" width="50%">
+  <img src="SVG/Input_Process.svg" alt="Alt text" width="50%">
 </p>
 
 ### LLM-as-Agent Flow
@@ -53,7 +53,7 @@ AroBot is an advanced multi-modal medical chatbot system that combines Retrieval
 ### Workflow:
 
 <p align="center">
-  <img src="SVG\Overall.svg" alt="Alt text" >
+  <img src="SVG/Overall.svg" alt="Alt text" >
 </p>
 
 ## Quick Start
@@ -64,13 +64,20 @@ AroBot is an advanced multi-modal medical chatbot system that combines Retrieval
 - Ollama running at http://localhost:11434
 - Pinecone account (recommended)
 
+### 1.1 System Dependencies (recommended)
+
+- **OCR fallback**: Tesseract (`tesseract --version`)
+- **PDF extraction**: Poppler utilities are recommended for best PDF parsing on many OSes
+- **Optional GPU**: CUDA-enabled PyTorch (only if you want CLIP/embeddings acceleration)
+
 ### 2. Installation
 
 ```bash
 git clone https://github.com/MD-Junayed000/AroBot_Agentic_RAG_Multi-Modal_Chatbot_System.git
 cd AroBot_Agentic_RAG_Multi-Modal_Chatbot_System
 python -m venv venv
-venv\Scripts\activate   # Windows
+venv\Scripts\activate   # Windows (PowerShell)
+source venv/bin/activate  # Linux/macOS
 pip install -r requirements.txt
 ```
 
@@ -112,7 +119,7 @@ LANGCHAIN_ENDPOINT=https://api.smith.langchain.com
 LANGCHAIN_PROJECT=arobot-multimodal-chatbot-system-monitoring
 
 # Ollama Configuration
-OLLAMA_BASE_URL=http://localhost:11434//
+OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_TEXT_MODEL=llama3.2:3b
 OLLAMA_VISION_MODEL=llava:7b
 
@@ -130,6 +137,13 @@ APP_HOST=0.0.0.0
 APP_PORT=8000
 DEBUG=true
 ```
+
+#### Run Without Pinecone
+
+If you don't want to use Pinecone, set `PINECONE_ENABLE=0`.
+
+- Features that still work: chat + tool routing, Ollama text/vision calls, OCR/PDF parsing, web search, local session memory.
+- Features that are limited/disabled: Pinecone-backed RAG retrieval, vector index admin endpoints, and ingestion scripts that write to Pinecone.
 
 ### 5. Initialize Knowledge Base
 
@@ -162,6 +176,14 @@ python app.py
 - **Main Chat Interface**: http://localhost:8000/chat
 - **API Documentation**: http://localhost:8000/docs
 - **Health Check**: http://localhost:8000/health
+
+### Quick Smoke Test
+
+After starting the app, verify the API is reachable:
+
+```bash
+curl http://localhost:8000/health
+```
 
 ## Detailed Setup Guide
 
@@ -353,7 +375,7 @@ python -c "from api.main import app; print('✅ Import successful')"
 python -c "from utils.ocr_pipeline import OCRPipeline; ocr = OCRPipeline(); print('✅ OCR ready')"
 
 # Test vector store
-python -c "from core.vector_store import PineconeStore; print('✅ Vector store ready')"
+python -c "from config.env_config import PINECONE_MEDICINE_INDEX; from core.vector_store import PineconeStore; PineconeStore(PINECONE_MEDICINE_INDEX); print('✅ Vector store module ready')"
 ```
 
 ## 🔍 Monitoring and Debugging
@@ -367,6 +389,16 @@ LANGSMITH_API_KEY=your_key
 LANGCHAIN_TRACING_V2=true
 LANGCHAIN_PROJECT=AroBot
 ```
+
+### Ollama vs LangChain vs LangSmith (in this repo)
+
+- **Ollama**: runs the local LLMs (text + vision) that generate responses.
+- **LangChain**: used as a helper library for parts of the pipeline (for example, PDF/text chunking during ingestion).
+- **LangSmith**: optional observability/tracing (enabled by `LANGCHAIN_TRACING_V2=true`) to inspect runs and tool calls.
+
+### MCP (in this repo)
+
+This repo includes an internal `mcp_server/` module used for **conversation memory** (session creation, saving messages, and retrieving recent context from the local `memory/` directory). It is separate from "external MCP servers" used to connect LLMs to third-party tools.
 
 ### Logging Configuration
 
@@ -428,7 +460,7 @@ sudo apt install tesseract-ocr-eng tesseract-ocr-ben
 pip install -r requirements.txt --force-reinstall
 
 # Check Python version
-python --version  # Should be 3.8+
+python --version  # Should be 3.10+
 ```
 
 ### Performance Optimization
