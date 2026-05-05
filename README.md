@@ -249,6 +249,8 @@ The system includes Bangladesh pharmacy data in `Web Scrape/` directory:
 - `dosage_form.csv` - Dosage forms
 - `drug_class.csv` - Drug classifications
 
+Data extracted using [Bangladesh Medicine Scraper](https://github.com/MD-Junayed000/Bangladesh_Medicine_Scraper).
+
 #### Prescription Images
 
 Upload prescription images through the web interface or API for automatic processing.
