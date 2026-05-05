@@ -240,7 +240,7 @@ Place PDF files in these directories:
 
 #### Medicine Database
 
-The system includes Bangladesh pharmacy data in `Web Scrape/` directory:
+The system includes Bangladesh pharmacy data in `Web Scrape/` directory (extracted using [Bangladesh_Medicine_Scraper](https://github.com/MD-Junayed000/Bangladesh_Medicine_Scraper)):
 
 - `medicine.csv` - Medicine information
 - `generic.csv` - Generic drug data
